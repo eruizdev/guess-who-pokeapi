@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <title>¿Quién es ese Pokemon?</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; background: #f0f0f0; padding: 40px; }
+    h1 { color: #ff0000; }
+    img { width: 150px; height: 150px; }
+    button {
+      display: block; margin: 10px auto; padding: 10px 30px;
+      font-size: 16px; border: none; border-radius: 8px;
+      background: #ff0000; color: white; cursor: pointer; width: 200px;
+    }
+    button:hover { background: #cc0000; }
+    #mensaje { font-size: 22px; font-weight: bold; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>¿Quién es ese Pokemon?</h1>
+  <img id="foto" src="" alt="pokemon"/>
+  <div id="opciones"></div>
+  <div id="mensaje"></div>
+  <button onclick="nuevaPregunta()">Siguiente</button>
+
+  <script>
+    const proxy = "https://corsproxy.io/?";
+
+    async function getPokemon(id) {
+      const res = await fetch(proxy + "https://pokeapi.co/api/v2/pokemon/" + id);
+      return await res.json();
+    }
+
+    async function nuevaPregunta() {
+      document.getElementById("mensaje").textContent = "Cargando...";
+      document.getElementById("opciones").innerHTML = "";
+
+      // 4 IDs random, el primero es el correcto
+      const ids = [];
+      while (ids.length < 4) {
+        const n = Math.floor(Math.random() * 151) + 1;
+        if (!ids.includes(n)) ids.push(n);
+      }
+
+      // Traer los 4 pokemon
+      const pokemons = await Promise.all(ids.map(id => getPokemon(id)));
+      const correcto = pokemons[0];
+
+      // Mostrar imagen del correcto
+      document.getElementById("foto").src = correcto.sprites.front_default;
+      document.getElementById("mensaje").textContent = "";
+
+      // Mezclar opciones y mostrar botones
+      pokemons.sort(() => Math.random() - 0.5);
+      pokemons.forEach(p => {
+        const btn = document.createElement("button");
+        btn.textContent = p.name;
+        btn.onclick = () => {
+          if (p.name === correcto.name) {
+            document.getElementById("mensaje").textContent = "🎉 ¡Correcto!";
+          } else {
+            document.getElementById("mensaje").textContent = "❌ Era " + correcto.name;
+          }
+          // Deshabilitar todos los botones tras responder
+document.querySelectorAll("#opciones button").forEach(b => b.disabled = true);
+        };
+        document.getElementById("opciones").appendChild(btn);
+      });
+    }
+
+    nuevaPregunta();
+  </script>
+</body>
+</html>
