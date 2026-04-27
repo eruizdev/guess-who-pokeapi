@@ -24,10 +24,8 @@
   <button onclick="nuevaPregunta()">Siguiente</button>
 
   <script>
-    const proxy = "https://corsproxy.io/?";
-
     async function getPokemon(id) {
-      const res = await fetch(proxy + "https://pokeapi.co/api/v2/pokemon/" + id);
+      const res = await fetch("https://pokeapi.co/api/v2/pokemon/" + id);
       return await res.json();
     }
 
@@ -35,22 +33,18 @@
       document.getElementById("mensaje").textContent = "Cargando...";
       document.getElementById("opciones").innerHTML = "";
 
-      // 4 IDs random, el primero es el correcto
       const ids = [];
       while (ids.length < 4) {
         const n = Math.floor(Math.random() * 151) + 1;
         if (!ids.includes(n)) ids.push(n);
       }
 
-      // Traer los 4 pokemon
       const pokemons = await Promise.all(ids.map(id => getPokemon(id)));
       const correcto = pokemons[0];
 
-      // Mostrar imagen del correcto
       document.getElementById("foto").src = correcto.sprites.front_default;
       document.getElementById("mensaje").textContent = "";
 
-      // Mezclar opciones y mostrar botones
       pokemons.sort(() => Math.random() - 0.5);
       pokemons.forEach(p => {
         const btn = document.createElement("button");
@@ -61,8 +55,7 @@
           } else {
             document.getElementById("mensaje").textContent = "❌ Era " + correcto.name;
           }
-          // Deshabilitar todos los botones tras responder
-document.querySelectorAll("#opciones button").forEach(b => b.disabled = true);
+          document.querySelectorAll("#opciones button").forEach(b => b.disabled = true);
         };
         document.getElementById("opciones").appendChild(btn);
       });
