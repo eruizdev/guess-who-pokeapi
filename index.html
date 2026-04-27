@@ -42,7 +42,7 @@
       const pokemons = await Promise.all(ids.map(id => getPokemon(id)));
       const correcto = pokemons[0];
 
-      document.getElementById("foto").src = correcto.sprites.front_default;
+      document.getElementById("foto").src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${correcto.id}.png`;
       document.getElementById("mensaje").textContent = "";
 
       pokemons.sort(() => Math.random() - 0.5);
