@@ -2,66 +2,903 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8"/>
-  <title>¿Quién es ese Pokemon?</title>
+  <title>¿Quién es ese Pokémon?</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700&display=swap" rel="stylesheet"/>
   <style>
-    body { font-family: Arial, sans-serif; text-align: center; background: #f0f0f0; padding: 40px; }
-    h1 { color: #ff0000; }
-    img { width: 150px; height: 150px; }
-    button {
-      display: block; margin: 10px auto; padding: 10px 30px;
-      font-size: 16px; border: none; border-radius: 8px;
-      background: #ff0000; color: white; cursor: pointer; width: 200px;
+    :root {
+      --rojo:     #e3350d;
+      --amarillo: #ffcb05;
+      --azul:     #3d7dca;
+      --oscuro:   #1a1a2e;
+      --medio:    #16213e;
+      --claro:    #0f3460;
+      --texto:    #f0f0f0;
+      --gris:     #a0a0b0;
+      --verde:    #27ae60;
     }
-    button:hover { background: #cc0000; }
-    #mensaje { font-size: 22px; font-weight: bold; margin-top: 20px; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--oscuro);
+      color: var(--texto);
+      min-height: 100vh;
+    }
+
+    /* ===== PANTALLA DE LOGIN / REGISTRO ===== */
+    #pantalla-auth {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--oscuro);
+    }
+
+    .auth-box {
+      background: var(--medio);
+      border: 2px solid var(--claro);
+      border-radius: 20px;
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+    }
+
+    .auth-box h1 {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      color: var(--amarillo);
+      text-shadow: 2px 2px 0 #000;
+      margin-bottom: 6px;
+      line-height: 1.8;
+    }
+
+    .auth-box p.subtitulo {
+      color: var(--gris);
+      font-size: 13px;
+      margin-bottom: 28px;
+    }
+
+    /* Tabs login / registro */
+    .auth-tabs {
+      display: flex;
+      margin-bottom: 24px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid var(--claro);
+    }
+
+    .auth-tabs button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      color: var(--gris);
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .auth-tabs button.activo {
+      background: var(--azul);
+      color: white;
+    }
+
+    /* Inputs */
+    .campo {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .campo label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gris);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .campo input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--claro);
+      background: var(--oscuro);
+      color: var(--texto);
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .campo input:focus {
+      border-color: var(--azul);
+    }
+
+    .btn-auth {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: var(--amarillo);
+      color: #000;
+      font-family: 'Nunito', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    .btn-auth:hover { transform: scale(1.02); opacity: 0.92; }
+
+    .error-auth {
+      background: rgba(227, 53, 13, 0.2);
+      border: 1px solid var(--rojo);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 13px;
+      color: #ff8070;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    /* ===== PANTALLA DEL JUEGO ===== */
+    #pantalla-juego { display: none; }
+
+    header {
+      background: var(--rojo);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    header h1 {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 12px;
+      color: var(--amarillo);
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    #info-usuario {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    #info-usuario span {
+      color: var(--amarillo);
+    }
+
+    #btn-logout {
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 2px solid white;
+      background: transparent;
+      color: white;
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    #btn-logout:hover { background: rgba(255,255,255,0.15); }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px;
+      background: var(--medio);
+      border-bottom: 2px solid var(--claro);
+    }
+
+    nav button {
+      padding: 8px 20px;
+      border: 2px solid var(--claro);
+      border-radius: 20px;
+      background: transparent;
+      color: var(--gris);
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    nav button.activo, nav button:hover {
+      background: var(--azul);
+      color: white;
+      border-color: var(--azul);
+    }
+
+    .seccion { display: none; padding: 24px 16px; max-width: 700px; margin: 0 auto; }
+    .seccion.activa { display: block; }
+
+    /* Marcador */
+    #marcador {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-bottom: 20px;
+    }
+
+    .contador-box {
+      background: var(--medio);
+      border: 2px solid var(--claro);
+      border-radius: 12px;
+      padding: 10px 20px;
+      text-align: center;
+    }
+
+    .contador-box span {
+      display: block;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 20px;
+      color: var(--amarillo);
+    }
+
+    .contador-box small {
+      font-size: 11px;
+      color: var(--gris);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    #carta-pokemon {
+      background: var(--medio);
+      border: 3px solid var(--claro);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    #foto-pokemon {
+      width: 160px;
+      height: 160px;
+      image-rendering: pixelated;
+      filter: brightness(0);
+      transition: filter 0.4s;
+    }
+
+    #foto-pokemon.revelado { filter: brightness(1); }
+
+    #pregunta-texto {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      color: var(--amarillo);
+      margin-bottom: 16px;
+      line-height: 1.8;
+      text-align: center;
+    }
+
+    #opciones {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-opcion {
+      padding: 12px;
+      border: 2px solid var(--azul);
+      border-radius: 12px;
+      background: var(--claro);
+      color: white;
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      text-transform: capitalize;
+      transition: all 0.2s;
+    }
+
+    .btn-opcion:hover:not(:disabled) { background: var(--azul); transform: scale(1.03); }
+    .btn-opcion.correcto   { background: var(--verde); border-color: var(--verde); }
+    .btn-opcion.incorrecto { background: var(--rojo);  border-color: var(--rojo); }
+
+    #mensaje {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 16px 0;
+      min-height: 30px;
+      text-align: center;
+    }
+
+    .btn-accion {
+      padding: 12px 28px;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin: 6px;
+      transition: transform 0.15s;
+    }
+
+    .btn-accion:hover { transform: scale(1.04); }
+    .btn-primario { background: var(--amarillo); color: #000; }
+    .btn-verde    { background: var(--verde);    color: #fff; }
+    .btn-gris     { background: #555;            color: #fff; }
+
+    /* Reportes */
+    #filtros-reporte {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    #filtros-reporte button {
+      padding: 8px 18px;
+      border-radius: 20px;
+      border: 2px solid var(--claro);
+      background: transparent;
+      color: var(--gris);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    #filtros-reporte button.activo {
+      background: var(--amarillo);
+      color: #000;
+      border-color: var(--amarillo);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--medio);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    th {
+      background: var(--claro);
+      padding: 12px 10px;
+      font-size: 13px;
+      text-align: left;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--amarillo);
+    }
+
+    td {
+      padding: 11px 10px;
+      font-size: 14px;
+      border-bottom: 1px solid var(--claro);
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.04); }
+
+    #selector-persona {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    #selector-persona select {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--claro);
+      background: var(--medio);
+      color: var(--texto);
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+    }
+
+    .vacio {
+      text-align: center;
+      padding: 40px;
+      color: var(--gris);
+      font-size: 15px;
+    }
+
+    #notificacion {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--verde);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 15px;
+      display: none;
+      z-index: 99;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(30px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
   </style>
 </head>
 <body>
-  <h1>¿Quién es ese Pokemon?</h1>
-  <img id="foto" src="" alt="pokemon"/>
-  <div id="opciones"></div>
-  <div id="mensaje"></div>
-  <button onclick="nuevaPregunta()">Siguiente</button>
 
-  <script>
-    async function getPokemon(id) {
-      const res = await fetch("https://pokeapi.co/api/v2/pokemon/" + id);
-      return await res.json();
-    }
+<!-- ============ PANTALLA DE LOGIN / REGISTRO ============ -->
+<div id="pantalla-auth">
+  <div class="auth-box">
 
-    async function nuevaPregunta() {
-      document.getElementById("mensaje").textContent = "Cargando...";
-      document.getElementById("opciones").innerHTML = "";
+    <h1>¿Quién es ese Pokémon?</h1>
+    <p class="subtitulo">Inicia sesión para jugar y guardar tu puntaje</p>
 
-      const ids = [];
-      while (ids.length < 4) {
-        const n = Math.floor(Math.random() * 151) + 1;
-        if (!ids.includes(n)) ids.push(n);
-      }
+    <!-- Tabs -->
+    <div class="auth-tabs">
+      <button class="activo" onclick="mostrarTab('login', this)">Iniciar sesión</button>
+      <button onclick="mostrarTab('registro', this)">Registrarse</button>
+    </div>
 
-      const pokemons = await Promise.all(ids.map(id => getPokemon(id)));
-      const correcto = pokemons[0];
+    <!-- Mensaje de error -->
+    <div class="error-auth" id="error-auth"></div>
 
-      document.getElementById("foto").src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${correcto.id}.png`;
-      document.getElementById("mensaje").textContent = "";
+    <!-- FORMULARIO LOGIN -->
+    <div id="tab-login">
+      <div class="campo">
+        <label>Nombre de jugador</label>
+        <input type="text" id="login-nombre" placeholder="Ej: Ash"/>
+      </div>
+      <div class="campo">
+        <label>Contraseña</label>
+        <input type="password" id="login-pass" placeholder="••••••"/>
+      </div>
+      <button class="btn-auth" onclick="hacerLogin()">Entrar al juego</button>
+    </div>
 
-      pokemons.sort(() => Math.random() - 0.5);
-      pokemons.forEach(p => {
-        const btn = document.createElement("button");
-        btn.textContent = p.name;
-        btn.onclick = () => {
-          if (p.name === correcto.name) {
-            document.getElementById("mensaje").textContent = "🎉 ¡Correcto!";
-          } else {
-            document.getElementById("mensaje").textContent = "❌ Era " + correcto.name;
-          }
-          document.querySelectorAll("#opciones button").forEach(b => b.disabled = true);
-        };
-        document.getElementById("opciones").appendChild(btn);
-      });
-    }
+    <!-- FORMULARIO REGISTRO -->
+    <div id="tab-registro" style="display:none">
+      <div class="campo">
+        <label>Nombre de jugador</label>
+        <input type="text" id="reg-nombre" placeholder="Ej: Misty"/>
+      </div>
+      <div class="campo">
+        <label>Contraseña</label>
+        <input type="password" id="reg-pass" placeholder="Mínimo 4 caracteres"/>
+      </div>
+      <button class="btn-auth" onclick="hacerRegistro()">Crear cuenta</button>
+    </div>
 
-    nuevaPregunta();
-  </script>
+  </div>
+</div>
+
+<!-- ============ PANTALLA DEL JUEGO ============ -->
+<div id="pantalla-juego">
+
+  <header>
+    <h1>¿Quién es ese Pokémon?</h1>
+    <div id="info-usuario">
+      Jugador: <span id="nombre-jugador"></span>
+      <button id="btn-logout" onclick="cerrarSesion()">Salir</button>
+    </div>
+  </header>
+
+  <nav>
+    <button class="activo" onclick="mostrarSeccion('juego', this)">🎮 Jugar</button>
+    <button onclick="mostrarSeccion('reporte', this)">📊 Reporte Global</button>
+    <button onclick="mostrarSeccion('persona', this)">👤 Mi historial</button>
+  </nav>
+
+  <!-- JUEGO -->
+  <section id="juego" class="seccion activa">
+    <div id="marcador">
+      <div class="contador-box">
+        <span id="puntaje-actual">0</span>
+        <small>Puntaje</small>
+      </div>
+      <div class="contador-box">
+        <span id="pregunta-num">1</span>
+        <small>Pregunta</small>
+      </div>
+      <div class="contador-box">
+        <span id="correctas">0</span>
+        <small>Correctas</small>
+      </div>
+    </div>
+
+    <div id="carta-pokemon">
+      <p id="pregunta-texto">¿Quién es ese Pokémon?</p>
+      <img id="foto-pokemon" src="" alt="Pokemon misterioso"/>
+    </div>
+
+    <div id="opciones"></div>
+    <div id="mensaje"></div>
+
+    <button class="btn-accion btn-primario" id="btn-siguiente" onclick="nuevaPregunta()">➡ Siguiente</button>
+    <button class="btn-accion btn-verde"    id="btn-guardar"   onclick="guardarPuntaje()" style="display:none">💾 Guardar puntaje</button>
+    <button class="btn-accion btn-gris"     id="btn-nueva"     onclick="nuevaPartida()"   style="display:none">🔄 Nueva partida</button>
+  </section>
+
+  <!-- REPORTE GLOBAL -->
+  <section id="reporte" class="seccion">
+    <h2 style="margin-bottom:16px; font-size:18px;">📊 Reporte global de puntajes</h2>
+    <div id="filtros-reporte">
+      <button class="activo" onclick="cargarReporte('todo', this)">Todo el tiempo</button>
+      <button onclick="cargarReporte('mes', this)">Último mes</button>
+      <button onclick="cargarReporte('semana', this)">Última semana</button>
+    </div>
+    <div id="tabla-reporte"></div>
+  </section>
+
+  <!-- MI HISTORIAL -->
+  <section id="persona" class="seccion">
+    <h2 style="margin-bottom:16px; font-size:18px;">👤 Mi historial</h2>
+    <div id="selector-persona">
+      <select id="persona-select">
+        <option value="">-- Elige un jugador --</option>
+      </select>
+      <button class="btn-accion btn-primario" onclick="cargarPersona()">Ver historial</button>
+    </div>
+    <div id="tabla-persona"></div>
+  </section>
+
+</div>
+
+<!-- Notificación -->
+<div id="notificacion">✅ Puntaje guardado correctamente</div>
+
+<script>
+const API = "api.php";
+
+// Usuario logueado en memoria
+let usuarioActual = null;
+
+// Estado del juego
+let puntaje      = 0;
+let preguntaNum  = 1;
+let correctas    = 0;
+const TOTAL      = 151;
+let respondio    = false;
+
+// ============================================================
+// AUTH: Tabs login / registro
+// ============================================================
+function mostrarTab(tab, boton) {
+  document.querySelectorAll(".auth-tabs button").forEach(b => b.classList.remove("activo"));
+  boton.classList.add("activo");
+  document.getElementById("tab-login").style.display    = tab === "login"    ? "block" : "none";
+  document.getElementById("tab-registro").style.display = tab === "registro" ? "block" : "none";
+  ocultarError();
+}
+
+function mostrarError(msg) {
+  const el = document.getElementById("error-auth");
+  el.textContent    = msg;
+  el.style.display  = "block";
+}
+
+function ocultarError() {
+  document.getElementById("error-auth").style.display = "none";
+}
+
+// ============================================================
+// LOGIN
+// ============================================================
+async function hacerLogin() {
+  const nombre = document.getElementById("login-nombre").value.trim();
+  const pass   = document.getElementById("login-pass").value.trim();
+
+  if (!nombre || !pass) {
+    mostrarError("Completa todos los campos");
+    return;
+  }
+
+  const datos = new FormData();
+  datos.append("accion",     "login");
+  datos.append("nombre",     nombre);
+  datos.append("contrasena", pass);
+
+  const res  = await fetch(API, { method: "POST", body: datos });
+  const data = await res.json();
+
+  if (data.error) {
+    mostrarError(data.error);
+    return;
+  }
+
+  // Login exitoso
+  usuarioActual = data.usuario;
+  entrarAlJuego();
+}
+
+// ============================================================
+// REGISTRO
+// ============================================================
+async function hacerRegistro() {
+  const nombre = document.getElementById("reg-nombre").value.trim();
+  const pass   = document.getElementById("reg-pass").value.trim();
+
+  if (!nombre || !pass) {
+    mostrarError("Completa todos los campos");
+    return;
+  }
+
+  const datos = new FormData();
+  datos.append("accion",     "registro");
+  datos.append("nombre",     nombre);
+  datos.append("contrasena", pass);
+
+  const res  = await fetch(API, { method: "POST", body: datos });
+  const data = await res.json();
+
+  if (data.error) {
+    mostrarError(data.error);
+    return;
+  }
+
+  // Registro exitoso → entrar directo al juego
+  usuarioActual = data.usuario;
+  entrarAlJuego();
+}
+
+// ============================================================
+// Entrar al juego tras login/registro
+// ============================================================
+async function entrarAlJuego() {
+  document.getElementById("pantalla-auth").style.display = "none";
+  document.getElementById("pantalla-juego").style.display = "block";
+  document.getElementById("nombre-jugador").textContent = usuarioActual.nombre;
+
+  // Cargar la lista de usuarios para el selector de historial
+  await cargarUsuariosSelector();
+
+  // Cargar el reporte global
+  cargarReporte("todo");
+
+  // Iniciar el juego
+  nuevaPregunta();
+}
+
+// ============================================================
+// Cerrar sesión
+// ============================================================
+function cerrarSesion() {
+  usuarioActual = null;
+  puntaje = 0; preguntaNum = 1; correctas = 0;
+  document.getElementById("pantalla-juego").style.display = "none";
+  document.getElementById("pantalla-auth").style.display  = "flex";
+  document.getElementById("login-nombre").value = "";
+  document.getElementById("login-pass").value   = "";
+  ocultarError();
+}
+
+// ============================================================
+// Cargar usuarios para el selector de historial
+// ============================================================
+async function cargarUsuariosSelector() {
+  const res  = await fetch(API + "?accion=usuarios");
+  const data = await res.json();
+  const sel  = document.getElementById("persona-select");
+  sel.innerHTML = "<option value=''>-- Elige un jugador --</option>";
+  data.forEach(u => {
+    const op = document.createElement("option");
+    op.value = u.id;
+    op.textContent = u.nombre;
+    sel.appendChild(op);
+  });
+}
+
+// ============================================================
+// NAVEGACIÓN entre secciones del juego
+// ============================================================
+function mostrarSeccion(id, boton) {
+  document.querySelectorAll(".seccion").forEach(s => s.classList.remove("activa"));
+  document.querySelectorAll("nav button").forEach(b => b.classList.remove("activo"));
+  document.getElementById(id).classList.add("activa");
+  boton.classList.add("activo");
+}
+
+// ============================================================
+// JUEGO
+// ============================================================
+async function getPokemon(id) {
+  const res = await fetch("https://pokeapi.co/api/v2/pokemon/" + id);
+  return await res.json();
+}
+
+async function nuevaPregunta() {
+  if (preguntaNum > TOTAL) {
+    terminarPartida();
+    return;
+  }
+
+  respondio = false;
+  document.getElementById("mensaje").textContent = "Cargando...";
+  document.getElementById("opciones").innerHTML  = "";
+  document.getElementById("btn-siguiente").style.display = "none";
+  document.getElementById("btn-guardar").style.display   = "none";
+  document.getElementById("btn-nueva").style.display     = "none";
+
+  const ids = [];
+  while (ids.length < 4) {
+    const n = Math.floor(Math.random() * 151) + 1;
+    if (!ids.includes(n)) ids.push(n);
+  }
+
+  const pokemons = await Promise.all(ids.map(id => getPokemon(id)));
+  const correcto = pokemons[0];
+
+  const foto = document.getElementById("foto-pokemon");
+  foto.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${correcto.id}.png`;
+  foto.classList.remove("revelado");
+
+  document.getElementById("pregunta-texto").textContent = "¿Quién es ese Pokémon?";
+  document.getElementById("mensaje").textContent        = "";
+  document.getElementById("pregunta-num").textContent   = preguntaNum;
+
+  pokemons.sort(() => Math.random() - 0.5);
+  pokemons.forEach(p => {
+    const btn = document.createElement("button");
+    btn.className   = "btn-opcion";
+    btn.textContent = p.name;
+    btn.onclick = () => responder(p, correcto, btn);
+    document.getElementById("opciones").appendChild(btn);
+  });
+}
+
+function responder(elegido, correcto, btnElegido) {
+  if (respondio) return;
+  respondio = true;
+
+  document.getElementById("foto-pokemon").classList.add("revelado");
+  document.getElementById("pregunta-texto").textContent = correcto.name.toUpperCase();
+
+  document.querySelectorAll(".btn-opcion").forEach(b => {
+    b.disabled = true;
+    if (b.textContent === correcto.name) b.classList.add("correcto");
+  });
+
+  if (elegido.name === correcto.name) {
+    puntaje += 10;
+    correctas++;
+    document.getElementById("mensaje").textContent       = "🎉 ¡Correcto! +10 puntos";
+    document.getElementById("puntaje-actual").textContent = puntaje;
+    document.getElementById("correctas").textContent      = correctas;
+  } else {
+    btnElegido.classList.add("incorrecto");
+    document.getElementById("mensaje").textContent = "❌ Era " + correcto.name;
+  }
+
+  preguntaNum++;
+  document.getElementById("pregunta-num").textContent = Math.min(preguntaNum, TOTAL);
+
+  if (preguntaNum > TOTAL) {
+    setTimeout(terminarPartida, 1200);
+  } else {
+    document.getElementById("btn-siguiente").style.display = "inline-block";
+  }
+}
+
+function terminarPartida() {
+  document.getElementById("opciones").innerHTML = "";
+  document.getElementById("btn-siguiente").style.display = "none";
+  document.getElementById("foto-pokemon").src = "";
+  document.getElementById("foto-pokemon").classList.remove("revelado");
+  document.getElementById("pregunta-texto").textContent = "¡Partida terminada!";
+  document.getElementById("mensaje").textContent =
+    `🏆 Puntaje final: ${puntaje} | ✅ ${correctas}/${TOTAL} correctas`;
+  document.getElementById("btn-guardar").style.display = "inline-block";
+  document.getElementById("btn-nueva").style.display   = "inline-block";
+}
+
+function nuevaPartida() {
+  puntaje = 0; preguntaNum = 1; correctas = 0;
+  document.getElementById("puntaje-actual").textContent = 0;
+  document.getElementById("pregunta-num").textContent   = 1;
+  document.getElementById("correctas").textContent      = 0;
+  document.getElementById("mensaje").textContent        = "";
+  document.getElementById("btn-guardar").style.display  = "none";
+  document.getElementById("btn-nueva").style.display    = "none";
+  nuevaPregunta();
+}
+
+// ============================================================
+// GUARDAR PUNTAJE
+// ============================================================
+async function guardarPuntaje() {
+  const datos = new FormData();
+  datos.append("accion",     "guardar_puntaje");
+  datos.append("usuario_id", usuarioActual.id);
+  datos.append("puntaje",    puntaje);
+
+  const res  = await fetch(API, { method: "POST", body: datos });
+  const data = await res.json();
+
+  if (data.ok) {
+    const notif = document.getElementById("notificacion");
+    notif.style.display = "block";
+    setTimeout(() => { notif.style.display = "none"; }, 3000);
+    document.getElementById("btn-guardar").style.display = "none";
+  } else {
+    alert("❌ Error: " + (data.error || "No se pudo guardar"));
+  }
+}
+
+// ============================================================
+// REPORTE GLOBAL
+// ============================================================
+async function cargarReporte(periodo, boton) {
+  if (boton) {
+    document.querySelectorAll("#filtros-reporte button").forEach(b => b.classList.remove("activo"));
+    boton.classList.add("activo");
+  }
+
+  const contenedor = document.getElementById("tabla-reporte");
+  contenedor.innerHTML = "<p class='vacio'>Cargando...</p>";
+
+  const res  = await fetch(API + "?accion=reporte&periodo=" + periodo);
+  const data = await res.json();
+
+  if (!data.length) {
+    contenedor.innerHTML = "<p class='vacio'>No hay registros aún.</p>";
+    return;
+  }
+
+  let html = `<table><thead><tr>
+    <th>#</th><th>Jugador</th><th>Partidas</th>
+    <th>Total pts</th><th>Mejor</th><th>Promedio</th>
+  </tr></thead><tbody>`;
+
+  data.forEach((f, i) => {
+    html += `<tr>
+      <td>${i+1}</td><td>${f.nombre}</td><td>${f.partidas}</td>
+      <td><strong>${f.total}</strong></td><td>${f.mejor}</td><td>${f.promedio}</td>
+    </tr>`;
+  });
+
+  contenedor.innerHTML = html + "</tbody></table>";
+}
+
+// ============================================================
+// HISTORIAL POR PERSONA
+// ============================================================
+async function cargarPersona() {
+  const usuarioId  = document.getElementById("persona-select").value;
+  const contenedor = document.getElementById("tabla-persona");
+
+  if (!usuarioId) { alert("⚠️ Elige un jugador."); return; }
+
+  contenedor.innerHTML = "<p class='vacio'>Cargando...</p>";
+
+  const res  = await fetch(API + "?accion=por_usuario&usuario_id=" + usuarioId);
+  const data = await res.json();
+
+  if (!data.length) {
+    contenedor.innerHTML = "<p class='vacio'>Este jugador no tiene registros aún.</p>";
+    return;
+  }
+
+  let html = `<table><thead><tr>
+    <th>#</th><th>Jugador</th><th>Puntaje</th><th>Fecha</th>
+  </tr></thead><tbody>`;
+
+  data.forEach((f, i) => {
+    html += `<tr>
+      <td>${i+1}</td><td>${f.nombre}</td>
+      <td><strong>${f.puntaje}</strong></td><td>${f.fecha}</td>
+    </tr>`;
+  });
+
+  contenedor.innerHTML = html + "</tbody></table>";
+}
+</script>
+
 </body>
 </html>
